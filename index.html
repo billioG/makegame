@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>El Tesoro que Siempre Estuvo: Make — Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=2">
+</head>
+
+<body>
+  <!-- LOADING -->
+  <div class="loading-screen" id="loadingScreen">
+    <div class="loading-box">
+      <div class="loading-icon">
+        <span class="pixel-heart-big">&#9829;</span>
+      </div>
+      <h2>Preparando la aventura…</h2>
+      <p>Cargando recuerdos, caminos y el tesoro final…</p>
+      <div class="loading-bar"><span></span></div>
+    </div>
+  </div>
+
+  <!-- GAME SHELL -->
+  <div class="game-shell" id="gameShell">
+
+    <!-- HUD BAR (Zelda style top bar) -->
+    <div class="zelda-hud hidden" id="hud">
+      <div class="hud-life">
+        <span class="hud-label">— LIFE —</span>
+        <div class="fragment-bar" id="fragmentBar"></div>
+      </div>
+      <div class="hud-center">
+        <span class="hud-title">EL TESORO QUE SIEMPRE ESTUVO</span>
+      </div>
+      <div class="hud-items">
+        <button class="hud-btn" id="btnAudio" title="Música">♪</button>
+        <div class="hud-rupees">
+          <span class="rupee-icon">◆</span>
+          <span id="hudFragCount">0</span>/5
+        </div>
+      </div>
+    </div>
+
+    <!-- AUTH SCREEN -->
+    <section id="authScreen" class="screen active">
+      <div class="zelda-dialog-box auth-box">
+        <div class="dialog-ornament">▼ ▼ ▼</div>
+        <div class="title-logo">
+          <div class="triforce">▲</div>
+          <h1>EL TESORO QUE<br>SIEMPRE ESTUVO</h1>
+          <p class="subtitle-pixel">~ Una aventura para Make ~</p>
+        </div>
+        <div class="sword-divider"></div>
+        <div class="field">
+          <label for="email">CORREO</label>
+          <input id="email" type="email" placeholder="tu-correo@ejemplo.com" />
+        </div>
+        <div class="field">
+          <label for="password">CONTRASEÑA</label>
+          <input id="password" type="password" placeholder="••••••••" />
+        </div>
+        <div class="button-row">
+          <button class="zelda-btn btn-green" id="btnLogin">▶ ENTRAR</button>
+          <button class="zelda-btn btn-blue" id="btnRegister">CREAR CUENTA</button>
+          <button class="zelda-btn btn-orange" id="btnGuest">MODO LOCAL</button>
+        </div>
+        <div class="status" id="authStatus"></div>
+        <div class="dialog-ornament bottom">▲ ▲ ▲</div>
+      </div>
+    </section>
+
+    <!-- INTRO SCREEN -->
+    <section id="introScreen" class="screen">
+      <div class="zelda-dialog-box intro-box">
+        <div class="dialog-ornament">▼ ▼ ▼</div>
+        <div class="scene-icon">📖</div>
+        <h2>PRÓLOGO</h2>
+        <div class="scroll-text" id="introText"></div>
+        <div class="button-row">
+          <button class="zelda-btn btn-green" id="btnStartAdventure">▶ COMENZAR AVENTURA</button>
+          <button class="zelda-btn btn-red" id="btnResetProgress">REINICIAR</button>
+        </div>
+        <div class="dialog-ornament bottom">▲ ▲ ▲</div>
+      </div>
+    </section>
+
+    <!-- MAP SCREEN -->
+    <section id="mapScreen" class="screen">
+      <div id="nextMissionTimer"
+        style="position:absolute; top:80px; left:50%; transform:translateX(-50%); font-size:12px; font-weight:bold; color:var(--gold); text-shadow:2px 2px #000; background:rgba(0,0,0,0.7); padding:8px 16px; border-radius:8px; display:none; z-index:9000; text-align:center;">
+        Siguiente misión en: --:--:--</div>
+      <div class="map-layout">
+        <div class="overworld-map" id="mapVisual">
+          <canvas id="mapCanvas" width="800" height="600"></canvas>
+          <div id="mapNodes"></div>
+          <div class="map-character" id="mapCharacter">
+            <div class="interact-prompt" id="interactPrompt">ENTER ▶ ENTRAR</div>
+            <div class="char-sprite"><canvas id="charCanvas" width="32" height="44"></canvas></div>
+            <div class="char-shadow"></div>
+          </div>
+          <div class="controls-hint">WASD / FLECHAS = MOVER • ENTER = INTERACTUAR</div>
+        </div>
+        <div class="map-sidebar">
+          <div class="zelda-panel">
+            <h3>◆ ESTADO ◆</h3>
+            <div class="progress-display" id="progressText">0/5 fragmentos</div>
+            <p class="panel-note">Completa las zonas en orden para revelar el tesoro final.</p>
+          </div>
+          <div class="zelda-panel">
+            <h3>◆ ZONAS ◆</h3>
+            <div class="zone-list" id="zoneList"></div>
+          </div>
+          <div class="zelda-panel">
+            <h3>◆ MENÚ ◆</h3>
+            <div class="button-row vertical">
+              <button class="zelda-btn btn-blue" id="btnBackToIntro">PRÓLOGO</button>
+              <button class="zelda-btn btn-red" id="btnSignOut">SALIR</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- BATTLE SCREEN -->
+    <section id="battleScreen" class="screen">
+      <div class="battle-background"></div>
+      <div class="battle-content">
+        <div class="enemy-container" id="enemyContainer">
+          <div class="enemy-hp-bar-bg">
+            <div class="enemy-hp-bar" id="enemyHpBar"></div>
+          </div>
+          <canvas id="enemyCanvas" width="64" height="88"></canvas>
+          <div class="enemy-shadow"></div>
+        </div>
+        <div class="zelda-dialog-box battle-dialog">
+          <div class="dialog-ornament">▼ ▼ ▼</div>
+          <p id="battleMessage" style="color: var(--gold);">¡Un guardián bloquea el paso!</p>
+          <p id="battleQuestion" style="margin-top:8px; font-size:10px; color:var(--text);"></p>
+          <div class="battle-input-container" style="margin-top: 14px;" id="battleInputGroup">
+            <input type="text" id="battleInput" placeholder="..." style="text-align:center; font-size:10px;" />
+          </div>
+          <div class="button-row" style="margin-top: 16px; justify-content: center;">
+            <button class="zelda-btn btn-red pulse-glow" id="btnAttack">⚔ RESPONDER Y ATACAR</button>
+            <button class="zelda-btn btn-blue" id="btnFlee">HUIDA</button>
+          </div>
+          <div class="dialog-ornament bottom">▲ ▲ ▲</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCENE SCREEN -->
+    <section id="sceneScreen" class="screen">
+      <div class="zelda-dialog-box scene-box">
+        <div class="dialog-ornament">▼ ▼ ▼</div>
+        <div class="scene-header">
+          <div>
+            <div class="zone-badge" id="sceneTag">ZONA</div>
+            <h2 id="sceneTitle"></h2>
+            <p class="panel-note" id="sceneFragmentMeta"></p>
+          </div>
+          <button class="zelda-btn btn-blue" id="btnBackMapFromScene">◀ MAPA</button>
+        </div>
+        <div class="scroll-text" id="sceneNarrative"></div>
+        <div class="choice-grid" id="choiceGrid"></div>
+        <div class="feedback-box" id="choiceFeedback"></div>
+        <div class="dialog-ornament bottom">▲ ▲ ▲</div>
+      </div>
+    </section>
+
+    <!-- FINAL SCREEN -->
+    <section id="finalScreen" class="screen">
+      <div class="zelda-dialog-box final-box">
+        <div class="dialog-ornament">▼ ▼ ▼</div>
+        <div class="scene-icon">🏰</div>
+        <h2>LA VERDAD DEL TESORO</h2>
+        <div class="scroll-text" id="finalMessage"></div>
+        <h3 class="proposal-text">Make… ¿te gustaría empezar esta aventura conmigo?</h3>
+        <div class="final-actions">
+          <button class="zelda-btn btn-green pulse-glow" id="btnOpenLetter">💌 CARTA ESPECIAL</button>
+          <button class="zelda-btn btn-orange" id="btnWhatsApp">ABRIR WHATSAPP</button>
+          <button class="zelda-btn btn-blue" id="btnBackToMapFromFinal">◀ MAPA</button>
+        </div>
+        <div class="letter-box" id="specialLetter"></div>
+        <div class="dialog-ornament bottom">▲ ▲ ▲</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MOBILE D-PAD -->
+  <div class="dpad-container" id="dpadContainer">
+    <div class="dpad">
+      <div class="dpad-spacer"></div>
+      <button class="dpad-btn" id="dpadUp">▲</button>
+      <div class="dpad-spacer"></div>
+      <button class="dpad-btn" id="dpadLeft">◀</button>
+      <div class="dpad-spacer"></div>
+      <button class="dpad-btn" id="dpadRight">▶</button>
+      <div class="dpad-spacer"></div>
+      <button class="dpad-btn" id="dpadDown">▼</button>
+      <div class="dpad-spacer"></div>
+    </div>
+  </div>
+  <button class="action-btn-mobile" id="actionBtnMobile">A</button>
+
+  <!-- FRAGMENT MODAL -->
+  <div class="fragment-modal" id="fragmentModal">
+    <div class="fragment-box zelda-dialog-box">
+      <div class="dialog-ornament">▼ ▼ ▼</div>
+      <div class="chest-animation" id="chestAnim">
+        <div class="chest open"></div>
+      </div>
+      <div class="fragment-glow" id="fragmentIcon">◆</div>
+      <h3 id="fragmentTitle"></h3>
+      <p id="fragmentDescription" class="panel-note"></p>
+      <button class="zelda-btn btn-green" id="btnContinueAfterFragment">▶ CONTINUAR</button>
+      <div class="dialog-ornament bottom">▲ ▲ ▲</div>
+    </div>
+  </div>
+
+  <audio id="bgMusic" loop preload="none">
+    <source src="" type="audio/mpeg" />
+  </audio>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="game.js?v=2"></script>
+</body>
+
+</html>
